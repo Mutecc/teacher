@@ -1,157 +1,995 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-    <base target="_top">
-    <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>Mutec Teacher</title>
-    <link rel="icon" type="image/png" href="https://img5.pic.in.th/file/secure-sv1/Logo-IWF.png">
+  <meta charset="UTF-8">
+  <base target="_top">
+  <title>MUTEC KRU</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#ca8a04">
+  <link rel="icon" type="image/png" href="https://mutecc.github.io/teacher/favicon.png">
+  <link rel="apple-touch-icon" href="https://mutecc.github.io/teacher/favicon.png">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <style>
+    [x-cloak] { display: none !important; }
+    .aspect-line-ad { aspect-ratio: 1.91 / 1; }
 
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
+    body {
+      font-family: 'Sarabun', sans-serif;
+      background-color: #f0f2f5;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      min-height: 100dvh;
+      margin: 0;
+      transition: background-color 0.3s ease;
+    }
+    body.dark { background-color: #1a202c; color: #e2e8f0; }
 
-    <!-- Font Awesome CDN -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    .container {
+      background-color: white;
+      border-radius: 1rem;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+      width: 100%;
+      max-width: 480px;
+      padding: 2rem;
+      box-sizing: border-box;
+      margin: 1rem;
+      transition: background-color 0.3s ease, box-shadow 0.3s ease;
+    }
+    body.dark .container { background-color: #2d3748; box-shadow: 0 10px 25px rgba(0,0,0,0.4); }
 
-    <!-- Sarabun Font from Google Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+    .main-app-container {
+      max-width: 100%;
+      width: 100%;
+      min-height: 100vh;
+      min-height: 100dvh;
+      background-color: #f0f2f5;
+      display: flex;
+      flex-direction: column;
+      align-self: flex-start;
+      transition: background-color 0.3s ease;
+    }
+    body.dark .main-app-container { background-color: #1a202c; }
 
-    <style>
-        html, body {
-            margin: 0;
-            height: 100%;
-            background: #f0f2f5;
-        }
-        body {
-            font-family: 'Sarabun', sans-serif;
-        }
-        /* iframe เต็มหน้าจอ (dvh รองรับ Safari บน iPhone/iPad) */
-        #mainIframe {
-            width: 100%;
-            height: 100vh;
-            height: 100dvh;
-            display: block;
-            border: 0;
-        }
-    </style>
+    .profile-modal .modal-content, .hamburger-menu, .notification-modal .modal-content,
+    .full-notification-modal .modal-content, .full-menu-modal .modal-content {
+      background-color: white;
+      transition: background-color 0.3s ease;
+    }
+    body.dark .profile-modal .modal-content, body.dark .hamburger-menu,
+    body.dark .notification-modal .modal-content, body.dark .full-notification-modal .modal-content,
+    body.dark .full-menu-modal .modal-content { background-color: #2d3748; color: #e2e8f0; }
 
-    <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            // URL ของ Google Apps Script web app
-            const web_app_url = 'https://script.google.com/macros/s/AKfycbz53O4mL6pRvyzg7c7E1ZIsyp1vt8p7HQn7_16PG3zxM9I99wsHlTOaXwQhe0xPi7la/exec';
+    body.dark .text-gray-700 { color: #cbd5e1; }
+    body.dark .text-gray-800 { color: #e2e8f0; }
+    body.dark .text-gray-500 { color: #a0aec0; }
+    body.dark .text-gray-600 { color: #cbd5e1; }
+    body.dark .menu-item:hover, body.dark .notification-item:hover { background-color: #4a5568; }
+    body.dark .bg-gray-100 { background-color: #4a5568; }
+    body.dark .bg-white { background-color: #2d3748; }
+    body.dark .border-gray-300 { border-color: #4a5568; }
 
-            // ---------- ระบบเก็บ session token (แก้ปัญหาหลุดบน Apple) ----------
-            const TOKEN_KEY = 'mutec_session_token';
+    .fixed-navbar { position: fixed; top: 0; left: 0; width: 100%; z-index: 999; }
+    .main-content-area-padded { padding-top: 5rem; padding-bottom: 5rem; }
 
-            function getToken() { try { return localStorage.getItem(TOKEN_KEY); } catch (e) { return null; } }
-            function setToken(t) { try { localStorage.setItem(TOKEN_KEY, t); } catch (e) {} }
-            function clearToken() { try { localStorage.removeItem(TOKEN_KEY); } catch (e) {} }
+    .fixed-footer {
+      position: fixed; bottom: 0; left: 0; width: 100%; z-index: 998;
+      box-shadow: 0 -5px 15px rgba(0,0,0,0.1);
+      padding-bottom: max(1rem, env(safe-area-inset-bottom));
+    }
+    body.dark .fixed-footer { background-color: #fcca03; box-shadow: 0 -5px 15px rgba(0,0,0,0.4); }
 
-            // รับ token จากแอป Apps Script (ตอนล็อกอิน/ออกจากระบบ)
-            window.addEventListener('message', function (e) {
-                const okOrigin = e.origin === 'https://script.google.com' || (e.origin || '').endsWith('.googleusercontent.com');
-                if (!okOrigin || !e.data || e.data.source !== 'mutec-app') return;
-                if (e.data.type === 'save-token' && typeof e.data.token === 'string') setToken(e.data.token);
-                if (e.data.type === 'clear-token') clearToken();
-            });
+    .profile-modal, .notification-modal, .full-notification-modal, .full-menu-modal {
+      display: none;
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background-color: rgba(0,0,0,0.8);
+      justify-content: center;
+      align-items: center;
+    }
+    .profile-modal { z-index: 1000; }
+    .notification-modal, .full-notification-modal, .full-menu-modal { z-index: 1001; }
 
-            // โหลดแอปลง iframe พร้อมแนบ token (ถ้ามี)
-            function loadApp() {
-                const token = getToken();
-                const url = web_app_url + (token ? (web_app_url.includes('?') ? '&' : '?') + 'token=' + encodeURIComponent(token) : '');
-                mainIframe.src = url;
-            }
+    .profile-modal .modal-content, .notification-modal .modal-content,
+    .full-notification-modal .modal-content, .full-menu-modal .modal-content {
+      border-radius: 0;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+      width: 100%; max-width: 100%;
+      height: 100%; max-height: 100vh;
+      position: relative;
+      overflow: hidden;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      padding: 0;
+    }
 
-            // ---------- ตรวจ In-App Browser (ไม่นับ Chrome) ----------
-            function is_InAppBrowser() {
-                const userAgent = navigator.userAgent || navigator.vendor || window.opera;
-                const isChrome = /Chrome/.test(userAgent);
-                return (
-                    !isChrome &&
-                    /FBAV|FBAN|LINE|Tiktok|Instagram|Twitter|Snapchat|Telegram|MicroMessenger|Pinterest|Reddit|Threads/i.test(userAgent)
-                );
-            }
+    .modal-header {
+      background-color: #e3c817;
+      color: white;
+      padding: 1rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .modal-body { padding: 1.5rem; flex-grow: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+    .close-button.header-close-button { position: static; font-size: 2rem; color: white; cursor: pointer; background: none; border: none; line-height: 1; }
 
-            const mainIframe = document.getElementById('mainIframe');
-            const urlParams = new URLSearchParams(window.location.search);
+    .hamburger-menu {
+      display: none;
+      position: fixed;
+      top: 4rem; right: 1rem;
+      border-radius: 0.5rem;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+      z-index: 999;
+      width: 200px;
+      overflow: hidden;
+    }
+    .hamburger-menu.active { display: block; }
+    .menu-item {
+      padding: 1rem;
+      border-bottom: 1px solid #e5e7eb;
+      cursor: pointer;
+      transition: background-color 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    body.dark .menu-item { border-bottom-color: #4a5568; }
+    .menu-item:hover { background-color: #f3f4f6; }
+    .menu-item:last-child { border-bottom: none; }
 
-            // ถ้ามีพารามิเตอร์ openExternalBrowser แสดงว่าเปิดในเบราว์เซอร์หลักแล้ว
-            if (urlParams.has('openExternalBrowser')) {
-                loadApp();
-                return;
-            }
+    .profile-picture-container {
+      width: 120px; height: 120px;
+      border-radius: 50%;
+      overflow: hidden;
+      margin: 0 auto 1.5rem;
+      border: 4px solid #cbd5e1;
+      display: flex; justify-content: center; align-items: center;
+      background-color: #e2e8f0;
+    }
+    body.dark .profile-picture-container { border-color: #4a5568; background-color: #2d3748; }
+    .profile-picture { width: 100%; height: 100%; object-fit: cover; }
 
-            if (is_InAppBrowser()) {
-                const modal = document.getElementById('inAppBrowserModal');
-                const confirmButton = document.getElementById('confirmButton');
-                const copyLinkButton = document.getElementById('copyLinkButton');
-                const copyMessage = document.getElementById('copyMessage');
+    .loading-overlay {
+      display: none;
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(255,255,255,0.8);
+      justify-content: center; align-items: center;
+      z-index: 2000;
+    }
+    .spinner {
+      border: 8px solid #f3f3f3;
+      border-top: 8px solid #3498db;
+      border-radius: 50%;
+      width: 60px; height: 60px;
+      animation: spin 2s linear infinite;
+    }
+    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
 
-                const urlToRedirect = new URL(window.location.href);
-                urlToRedirect.searchParams.set('openExternalBrowser', '1');
+    .notification-btn { position: relative; }
+    .notification-badge {
+      position: absolute; top: 0; right: 0;
+      background-color: #ef4444; color: white;
+      border-radius: 9999px; padding: 0 0.5rem;
+      font-size: 0.75rem; font-weight: bold; line-height: 1.5;
+      min-width: 1.5rem; text-align: center;
+      transform: translate(50%, -50%);
+      box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    }
+    .notification-item {
+      padding: 1rem 1.5rem;
+      border-bottom: 1px solid #e5e7eb;
+      cursor: pointer;
+      transition: background-color 0.2s;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .notification-item:hover { background-color: #f3f4f6; }
+    body.dark .notification-item { border-bottom-color: #4a5568; }
+    .notification-logo { width: 40px; height: 40px; border-radius: 9999px; object-fit: cover; margin-right: 1rem; }
 
-                modal.classList.remove('hidden');
-                mainIframe.style.display = 'none';
+    .full-width-button { display: block; width: 100%; text-align: center; padding: 1rem 1.5rem; transition: background-color 0.2s; }
+    .disabled-link { background-color: #a0a0a0 !important; cursor: not-allowed; }
 
-                confirmButton.addEventListener('click', () => {
-                    window.location.href = urlToRedirect.toString();
-                });
+    .menu-card {
+      background-color: #f8f9fa;
+      border: 1px solid #e2e8f0;
+      color: #333;
+      transition: background-color 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    body.dark .menu-card { background-color: #2d3748; border-color: #4a5568; color: #e2e8f0; }
+    .menu-card:hover { transform: translateY(-5px); box-shadow: 0 10px 20px rgba(0,0,0,0.1); }
+    body.dark .menu-card:hover { box-shadow: 0 10px 20px rgba(0,0,0,0.4); }
+    .menu-card .menu-icon { color: #17a2e3; }
 
-                copyLinkButton.addEventListener('click', async () => {
-                    try {
-                        await navigator.clipboard.writeText(urlToRedirect.toString());
-                        copyMessage.textContent = 'คัดลอกแล้ว!';
-                        copyMessage.classList.remove('hidden');
-                        setTimeout(() => copyMessage.classList.add('hidden'), 2000);
-                    } catch (err) {
-                        copyMessage.textContent = 'ไม่สามารถคัดลอกได้!';
-                        copyMessage.classList.remove('hidden');
-                        console.error('Failed to copy text: ', err);
-                    }
-                });
-            } else {
-                loadApp();
-            }
-        });
-    </script>
+    .modal-iframe { width: 100%; height: 100%; border: none; display: block; }
+
+    @media print {
+      body * { visibility: hidden; }
+      #print-area, #print-area * { visibility: visible; }
+      #print-area { position: absolute; left: 0; top: 0; width: 100%; padding: 20px; box-sizing: border-box; }
+    }
+  </style>
 </head>
 <body>
-    <!-- Modal for In-App Browser warning -->
-    <div id="inAppBrowserModal" class="fixed inset-0 bg-gray-900 bg-opacity-75 z-50 flex items-center justify-center p-4 hidden">
-        <div class="bg-white rounded-none sm:rounded-lg shadow-none sm:shadow-xl w-full h-full sm:max-w-sm sm:h-auto p-6 flex flex-col justify-between text-center">
-            <div>
-                <div class="flex flex-col items-center justify-center mb-6">
-                    <i class="fa-solid fa-heart text-red-500 text-5xl mb-4"></i>
-                </div>
 
-                <h2 class="text-2xl font-bold text-gray-800 mb-2">เปิดในเบราว์เซอร์หลัก</h2>
-                <p class="text-gray-600 mb-6 text-sm">เพื่อประสิทธิภาพสูงสุดในการใช้งาน กรุณาเปิดหน้าเว็บนี้ในเบราว์เซอร์หลัก (เช่น Chrome, Safari) ค่ะ</p>
+  <!-- Loading Overlay (แสดงตั้งแต่เริ่ม เพื่อไม่ให้หน้า Login กะพริบตอนตรวจ session) -->
+  <div id="loadingOverlay" class="loading-overlay" style="display:flex;">
+    <div class="spinner"></div>
+  </div>
 
-                <div class="text-left text-sm text-gray-700 mt-4 space-y-2">
-                    <p><b>คำแนะนำ:</b></p>
-                    <p>• หากเปิดลิงก์นี้ด้วย Facebook และแอปพลิเคชันอื่นๆ: กรุณากดปุ่ม "คัดลอกลิงก์" เพื่อนำไปวางบนเบราว์เซอร์หลัก</p>
-                    <p>• หากเปิดผ่าน LINE: กดปุ่ม "เปิดเบราว์เซอร์" ได้เลยค่ะ</p>
-                </div>
-            </div>
-
-            <div class="flex flex-col items-center mt-auto">
-                <div class="flex justify-center space-x-4 mb-4">
-                    <button id="confirmButton" class="px-6 py-2 rounded-lg text-sm font-semibold text-white bg-red-600 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-opacity-75 transition-colors duration-200">
-                        เปิดเบราว์เซอร์
-                    </button>
-                    <button id="copyLinkButton" class="px-6 py-2 rounded-lg text-sm font-semibold text-gray-800 bg-gray-200 hover:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-gray-400 focus:ring-opacity-75 transition-colors duration-200">
-                        คัดลอกลิงก์
-                    </button>
-                </div>
-                <span id="copyMessage" class="text-green-600 text-sm font-medium hidden">คัดลอกแล้ว!</span>
-            </div>
-        </div>
+  <!-- Login Section -->
+  <div id="loginSection" class="container hidden">
+    <div class="flex justify-center mb-6">
+      <img src="https://lh3.googleusercontent.com/d/1BNMJVVdlsWs_DB8lycNTcbZYpiumtIml" width="125" height="125" alt="School Logo" class="rounded-full object-cover">
     </div>
+    <h2 class="text-3xl font-bold text-center text-yellow-600 mb-6">MUTEC For Teachers</h2>
+    <form id="loginForm" class="space-y-5">
+      <div>
+        <label for="username" class="block text-sm font-medium text-gray-700 mb-1">
+          <i class="fas fa-user mr-2"></i> อีเมล
+        </label>
+        <input type="text" id="username" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-yellow-500 focus:border-yellow-500 sm:text-sm" required>
+      </div>
+      <div>
+        <label for="password" class="block text-sm font-medium text-gray-700 mb-1">
+          <i class="fas fa-lock mr-2"></i> รหัสผ่าน
+        </label>
+        <input type="password" id="password" name="password" autocomplete="current-password" class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-yellow-500 focus:border-yellow-500 sm:text-sm" required>
+      </div>
+      <button type="submit" class="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-yellow-600 hover:bg-yellow-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-yellow-500">
+        <i class="fas fa-sign-in-alt mr-2"></i> เข้าสู่ระบบ
+      </button>
+      <p class="text-center text-sm mt-4">
+        <a href="https://script.google.com/macros/s/AKfycby5S0QXR0iyZwNNdaDRcP-6XaS3zB7nDPnFGd5ALbxrHq3FsvF1H6v_LfWikSilO7qd/exec" target="_blank" class="text-yellow-600"> <i class="fa fa-arrow-circle-right"></i> สร้างบัญชี/ลืมรหัสผ่าน? </a> <br><br>
+        <a href="https://line.me/ti/p/Dm9wPUHCrq" target="_blank" class="text-green-600 hover:underline">
+          <i class="fab fa-line mr-1"></i> ติดต่อแอดมิน
+        </a>
+      </p>
+    </form>
+    <footer class="text-black text-center p-4 mt-auto rounded-b-lg shadow-inner">
+      <p class="text-sm">© MUTEC | 2025 College</p>
+    </footer>
+  </div>
 
-    <!-- iframe แสดงแอป (src ถูกกำหนดด้วย JavaScript เพื่อแนบ token) -->
-    <iframe id="mainIframe" scrolling="yes" frameborder="0" allow="camera; microphone; geolocation; clipboard-write"></iframe>
+  <!-- Main Application Section -->
+  <div id="mainAppSection" class="main-app-container hidden">
+    <nav class="bg-yellow-600 p-4 shadow-md flex justify-between items-center w-full fixed-navbar">
+      <div class="flex items-center">
+        <img id="navbarProfilePicture" src="https://placehold.co/40x40/ffffff/000000?text=Logo" alt="Profile Picture" class="rounded-full w-10 h-10 mr-3 object-cover">
+        <span class="text-white text-xl font-semibold">ระบบสารสนเทศครู</span>
+      </div>
+      <div class="flex items-center space-x-4">
+        <button id="notificationBtn" class="text-white focus:outline-none p-2 rounded-md hover:bg-yellow-700 transition duration-150 ease-in-out notification-btn">
+          <i class="fas fa-bell text-2xl"></i>
+          <span id="notificationBadge" class="notification-badge hidden">0</span>
+        </button>
+        <button id="hamburgerBtn" class="text-white focus:outline-none p-2 rounded-md hover:bg-yellow-700 transition duration-150 ease-in-out">
+          <i class="fas fa-bars text-2xl"></i>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Hamburger Menu -->
+    <div id="hamburgerMenu" class="hamburger-menu">
+      <div class="menu-item text-gray-700 hover:bg-gray-100" id="viewProfileBtn">
+        <i class="fas fa-user-circle"></i> โปรไฟล์
+      </div>
+      <div class="menu-item text-gray-700 hover:bg-gray-100" id="themeToggleBtn">
+        <i class="fas fa-moon" id="moonIcon"></i>
+        <i class="fas fa-sun hidden" id="sunIcon"></i>
+        <span id="themeText">สลับโหมด</span>
+      </div>
+      <div class="menu-item text-gray-700 hover:bg-gray-100" id="logoutBtn">
+        <i class="fas fa-sign-out-alt"></i> ออกจากระบบ
+      </div>
+    </div>
+          <br><br><br><br>
+    <!-- Main Content Area -->
+    <div class="flex-grow p-6 main-content-area-padded">
+
+      <!-- Banner Slider -->
+      <div x-data="bannerApp()" x-init="init()" class="w-full max-w-3xl mx-auto mb-8">
+        <div x-show="loading" class="text-center py-10">
+          <div class="animate-spin inline-block w-8 h-8 border-4 border-red-500 border-t-transparent rounded-full mb-2"></div>
+          <p class="text-slate-500">กำลังดึงข้อมูลแบนเนอร์...</p>
+        </div>
+
+        <div x-show="!loading && banners.length > 0" x-cloak
+             x-transition:enter="transition ease-out duration-500"
+             x-transition:enter-start="opacity-0 translate-y-4"
+             x-transition:enter-end="opacity-100 translate-y-0">
+          <div class="relative group bg-white rounded-2xl overflow-hidden shadow-xl aspect-line-ad border border-slate-200">
+            <template x-for="(banner, index) in banners" :key="banner.id">
+              <div x-show="currentIndex === index"
+                   x-transition:enter="transition ease-out duration-700"
+                   x-transition:enter-start="opacity-0 scale-105"
+                   x-transition:enter-end="opacity-100 scale-100"
+                   class="absolute inset-0">
+                <img :src="banner.imageUrl" class="w-full h-full object-cover cursor-pointer" @click="openModal(banner)">
+                <div class="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent pointer-events-none"></div>
+              </div>
+            </template>
+
+            <button @click="prev()" class="absolute left-3 top-1/2 -translate-y-1/2 p-2 rounded-full bg-white/80 hover:bg-white opacity-0 group-hover:opacity-100 transition-all shadow-md">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+            </button>
+            <button @click="next()" class="absolute right-3 top-1/2 -translate-y-1/2 p-2 rounded-full bg-white/80 hover:bg-white opacity-0 group-hover:opacity-100 transition-all shadow-md">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+            </button>
+
+            <div class="absolute bottom-4 left-0 right-0 flex justify-center items-center gap-2">
+              <template x-for="(banner, index) in banners" :key="index">
+                <div @click="currentIndex = index"
+                     class="h-1.5 transition-all duration-500 rounded-full cursor-pointer"
+                     :class="currentIndex === index ? 'w-6 bg-white' : 'w-1.5 bg-white/50'"></div>
+              </template>
+            </div>
+          </div>
+        </div>
+
+        <div x-show="showModal" x-cloak
+             class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm"
+             @click.self="closeModal()">
+          <div class="bg-white rounded-[2rem] p-8 w-full max-w-xs text-center shadow-2xl"
+               x-transition:enter="transition ease-out duration-300 transform"
+               x-transition:enter-start="scale-90 opacity-0"
+               x-transition:enter-end="scale-100 opacity-100">
+            <div class="w-16 h-16 bg-red-50 text-red-500 rounded-2xl flex items-center justify-center mx-auto mb-4">
+              <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+              </svg>
+            </div>
+            <h3 class="text-xl font-bold text-slate-800">รายละเอียด</h3>
+            <p class="text-slate-500 text-sm mt-2 mb-6">คลิกปุ่มด้านล่าง</p>
+
+            <template x-if="selectedBanner && selectedBanner.targetUrl">
+              <a :href="selectedBanner.targetUrl" target="_blank" @click="handleButtonClick(selectedBanner.id)"
+                 class="flex items-center justify-center gap-2 w-full py-3 bg-red-500 hover:bg-red-600 text-white rounded-xl font-bold shadow-lg shadow-red-200 transition-all">
+                <span>เปิดลิงก์เลย</span>
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+              </a>
+            </template>
+
+            <button @click="closeModal()" class="mt-4 text-slate-400 text-sm hover:text-slate-600 transition-colors">ปิดหน้านี้</button>
+          </div>
+        </div>
+      </div>
+
+      <h3 class="text-2xl font-bold text-gray-800 mb-6">เมนู</h3>
+      <div id="dynamicMenuContainer" class="grid grid-cols-2 gap-4">
+        <p id="noDynamicMenusMessage" class="text-center text-gray-500 hidden"></p>
+      </div>
+    </div>
+        <br><br>
+
+    <footer class="fixed-footer text-white text-center p-4 bg-yellow-600 rounded-t-lg shadow-inner">
+      <p class="text-sm">© 2025 | MUTEC College</p>
+    </footer>
+  </div>
+
+  <!-- Profile Modal -->
+  <div id="profileModal" class="profile-modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 class="text-xl font-bold flex-grow text-center">ข้อมูลโปรไฟล์</h3>
+        <button class="close-button header-close-button" onclick="closeProfileModal()">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="profile-picture-container">
+          <img id="profilePicture" src="https://placehold.co/120x120/cccccc/333333?text=No+Image" alt="Profile Picture" class="profile-picture">
+        </div>
+        <input type="file" id="profilePictureInput" accept="image/*" class="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-yellow-50 file:text-yellow-700 hover:file:bg-yellow-100 mb-4">
+        <div class="space-y-4">
+          <div>
+            <label class="block text-sm font-medium text-gray-700">รหัสประจำตัว:</label>
+            <input type="text" id="profileId" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md bg-gray-100 cursor-not-allowed" readonly>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700">ชื่อ-สกุล:</label>
+            <input type="text" id="profileFullName" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md bg-gray-100 cursor-not-allowed" readonly>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700">เลขบัตรประชาชน:</label>
+            <input type="text" id="profileIdCard" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md bg-gray-100 cursor-not-allowed" readonly>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notification Modal -->
+  <div id="notificationModal" class="notification-modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 class="text-xl font-bold flex-grow text-center">ข้อความแจ้งเตือน</h3>
+        <button class="close-button header-close-button" onclick="closeNotificationModal()">×</button>
+      </div>
+      <div class="modal-body">
+        <div id="notificationList"></div>
+        <p id="noNotificationsMessage" class="text-center text-gray-500 mt-4 hidden">ไม่มีข้อความแจ้งเตือนใหม่</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Full Notification Modal -->
+  <div id="fullNotificationModal" class="full-notification-modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="fullNotificationTitle" class="text-xl font-bold flex-grow text-center"></h3>
+        <button class="close-button header-close-button" onclick="closeFullNotificationModal()">×</button>
+      </div>
+      <div class="modal-body">
+        <p id="fullNotificationBody" class="text-gray-700 mb-4"></p>
+      </div>
+      <a id="fullNotificationLink" href="#" target="_blank" class="full-width-button w-full text-center py-3 px-4 font-medium text-white bg-yellow-600 hover:bg-yellow-700 focus:outline-none transition-colors duration-200">
+        รายละเอียด
+      </a>
+    </div>
+  </div>
+
+  <!-- Full Menu Modal -->
+  <div id="fullMenuModal" class="full-menu-modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="fullMenuModalTitle" class="text-xl font-bold flex-grow text-center"></h3>
+        <button class="close-button header-close-button" onclick="closeFullMenuModal()">×</button>
+      </div>
+      <div class="modal-body p-0 flex flex-col items-center justify-center" style="padding:0;">
+        <div id="modalLoadingSpinner" class="spinner hidden"></div>
+        <iframe id="fullMenuIframe" class="modal-iframe" allow="camera; microphone; geolocation;"></iframe>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ===================== CONFIG =====================
+    const API_URL = 'https://script.google.com/macros/s/AKfycbz53O4mL6pRvyzg7c7E1ZIsyp1vt8p7HQn7_16PG3zxM9I99wsHlTOaXwQhe0xPi7la/exec';
+
+    const TOKEN_KEY = 'mutec_session_token';
+    const USER_KEY = 'loggedInUser';
+    const DEVICE_KEY = 'mutec_device_id';
+    const PUSH_KEY = 'mutec_push_token';
+    const SCHOOL_LOGO_URL = 'https://lh3.googleusercontent.com/d/1BNMJVVdlsWs_DB8lycNTcbZYpiumtIml';
+
+    let loggedInUserId = null;
+    let loggedInUserFullName = null;
+    let loggedInUserPictureId = null;
+    let loggedInUserProfilePictureUrl = null;
+    let sessionToken = null;
+
+    // ---------- Safe storage (Safari private mode อาจ throw) ----------
+    function storeGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+    function storeSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+    function storeRemove(k) { try { localStorage.removeItem(k); } catch (e) {} }
+
+    function uuid() {
+      if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+      return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+        const r = Math.random() * 16 | 0;
+        return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16);
+      });
+    }
+
+    // รหัสเครื่อง: สร้างครั้งเดียว ใช้ผูก session/push กับอุปกรณ์นี้
+    function getDeviceId() {
+      let id = storeGet(DEVICE_KEY);
+      if (!id) { id = uuid(); storeSet(DEVICE_KEY, id); }
+      return id;
+    }
+
+    // ---------- เรียก API (Apps Script Web App) ----------
+    // ส่ง text/plain เพื่อไม่ให้เบราว์เซอร์ทำ CORS preflight
+    // opts.token = ใช้ token อื่น | opts.auth=false = ไม่แนบ token | opts.silent = ไม่แสดงแจ้งเตือน session หมดอายุ
+    async function api(action, args = {}, opts = {}) {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 60000);
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: action,
+            token: opts.auth === false ? undefined : (opts.token || sessionToken),
+            args: args
+          }),
+          redirect: 'follow',
+          signal: ctrl.signal
+        });
+        const out = await res.json();
+        if (!out.ok) {
+          const err = new Error(out.error || 'Request failed');
+          err.code = out.code;
+          if (out.code === 'AUTH' && !opts.silent) expireSession();
+          throw err;
+        }
+        return out.data;
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    function escapeHtml(s) {
+      return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    // ---------- Elements ----------
+    const loginSection = document.getElementById('loginSection');
+    const mainAppSection = document.getElementById('mainAppSection');
+    const loginForm = document.getElementById('loginForm');
+    const hamburgerBtn = document.getElementById('hamburgerBtn');
+    const hamburgerMenu = document.getElementById('hamburgerMenu');
+    const viewProfileBtn = document.getElementById('viewProfileBtn');
+    const logoutBtn = document.getElementById('logoutBtn');
+    const profileModal = document.getElementById('profileModal');
+    const profilePictureInput = document.getElementById('profilePictureInput');
+    const profilePicture = document.getElementById('profilePicture');
+    const navbarProfilePicture = document.getElementById('navbarProfilePicture');
+    const loadingOverlay = document.getElementById('loadingOverlay');
+    const themeToggleBtn = document.getElementById('themeToggleBtn');
+    const moonIcon = document.getElementById('moonIcon');
+    const sunIcon = document.getElementById('sunIcon');
+    const body = document.body;
+    const themeText = document.getElementById('themeText');
+    const notificationBtn = document.getElementById('notificationBtn');
+    const notificationBadge = document.getElementById('notificationBadge');
+    const notificationModal = document.getElementById('notificationModal');
+    const notificationList = document.getElementById('notificationList');
+    const noNotificationsMessage = document.getElementById('noNotificationsMessage');
+    const fullNotificationModal = document.getElementById('fullNotificationModal');
+    const fullNotificationTitle = document.getElementById('fullNotificationTitle');
+    const fullNotificationBody = document.getElementById('fullNotificationBody');
+    const fullNotificationLink = document.getElementById('fullNotificationLink');
+    const fullMenuModal = document.getElementById('fullMenuModal');
+    const fullMenuModalTitle = document.getElementById('fullMenuModalTitle');
+    const fullMenuIframe = document.getElementById('fullMenuIframe');
+    const modalLoadingSpinner = document.getElementById('modalLoadingSpinner');
+    const dynamicMenuContainer = document.getElementById('dynamicMenuContainer');
+    const noDynamicMenusMessage = document.getElementById('noDynamicMenusMessage');
+
+    // ---------- Helpers ----------
+    function showLoading() { loadingOverlay.style.display = 'flex'; }
+    function hideLoading() { loadingOverlay.style.display = 'none'; }
+
+    function showSection(sectionId) {
+      document.querySelectorAll('.container, .main-app-container').forEach(sec => sec.classList.add('hidden'));
+      document.getElementById(sectionId).classList.remove('hidden');
+    }
+
+    function openModal(el) { el.style.display = 'flex'; hamburgerMenu.classList.remove('active'); }
+    function showModalSpinner() { modalLoadingSpinner.classList.remove('hidden'); fullMenuIframe.classList.add('hidden'); }
+    function hideModalSpinner() { modalLoadingSpinner.classList.add('hidden'); fullMenuIframe.classList.remove('hidden'); }
+    function closeProfileModal() { profileModal.style.display = 'none'; }
+    function closeNotificationModal() { notificationModal.style.display = 'none'; }
+    function closeFullNotificationModal() { fullNotificationModal.style.display = 'none'; }
+    function closeFullMenuModal() {
+      fullMenuModal.style.display = 'none';
+      fullMenuIframe.src = 'about:blank';
+      hideModalSpinner();
+    }
+
+    function updateNavbarProfilePicture(url) {
+      navbarProfilePicture.src = url || 'https://placehold.co/40x40/ffffff/000000?text=Logo';
+    }
+
+    // ---------- Session ----------
+    function persistSession() {
+      if (!sessionToken) return;
+      storeSet(TOKEN_KEY, sessionToken);
+      storeSet(USER_KEY, JSON.stringify({
+        userId: loggedInUserId,
+        fullName: loggedInUserFullName,
+        profilePictureId: loggedInUserPictureId,
+        profilePictureUrl: loggedInUserProfilePictureUrl
+      }));
+    }
+
+    function clearSession() {
+      storeRemove(TOKEN_KEY);
+      storeRemove(USER_KEY);
+      sessionToken = null;
+      loggedInUserId = null;
+      loggedInUserFullName = null;
+      loggedInUserPictureId = null;
+      loggedInUserProfilePictureUrl = null;
+    }
+
+    function applySession(token, info) {
+      sessionToken = token;
+      loggedInUserId = info.userId;
+      loggedInUserFullName = info.fullName;
+      loggedInUserPictureId = info.profilePictureId;
+      loggedInUserProfilePictureUrl = info.profilePictureUrl;
+      persistSession();
+    }
+
+    // เซิร์ฟเวอร์แจ้งว่า session ใช้ไม่ได้แล้ว (หมดอายุ/ถูกเพิกถอน)
+    let expiring = false;
+    function expireSession() {
+      if (expiring) return;
+      expiring = true;
+      clearSession();
+      closeProfileModal(); closeNotificationModal(); closeFullNotificationModal(); closeFullMenuModal();
+      showSection('loginSection');
+      Swal.fire({ icon: 'info', title: 'เซสชันหมดอายุ', text: 'กรุณาเข้าสู่ระบบอีกครั้ง', confirmButtonText: 'ตกลง' })
+        .then(() => { expiring = false; });
+    }
+
+    // ---------- Push token (เตรียมไว้สำหรับ Cloudflare) ----------
+    // ฝั่ง Service Worker/Push เมื่อได้ subscription แล้วเรียก: window.mutecSavePushToken(JSON.stringify(sub))
+    // เซิร์ฟเวอร์จะผูก token นี้กับผู้ใช้ที่ล็อกอินอยู่ + เครื่องนี้ (session นี้) เท่านั้น
+    function syncPushToken() {
+      const t = storeGet(PUSH_KEY);
+      if (t && sessionToken) api('registerPush', { pushToken: t }, { silent: true }).catch(() => {});
+    }
+    window.mutecSavePushToken = function (token) {
+      storeSet(PUSH_KEY, String(token || ''));
+      syncPushToken();
+    };
+
+    function enterMainApp() {
+      showSection('mainAppSection');
+      updateNavbarProfilePicture(loggedInUserProfilePictureUrl);
+      fetchAndDisplayMenus();
+      fetchAndDisplayNotifications();
+      syncPushToken();
+    }
+
+    async function boot() {
+      const token = storeGet(TOKEN_KEY);
+      if (!token) {
+        showSection('loginSection');
+        hideLoading();
+        return;
+      }
+      sessionToken = token;
+      try {
+        const res = await api('validate', {}, { silent: true });
+        if (res && res.success) {
+          applySession(token, res);
+          enterMainApp();
+        } else {
+          clearSession();
+          showSection('loginSection');
+        }
+      } catch (err) {
+        if (err.code === 'AUTH') {
+          clearSession(); // token หมดอายุ/ไม่ถูกต้อง
+          showSection('loginSection');
+        } else {
+          // ปัญหาเครือข่ายชั่วคราว: ไม่ลบ token เพื่อให้ลองใหม่ได้
+          console.error('validate error:', err);
+          sessionToken = null;
+          showSection('loginSection');
+          Swal.fire({ icon: 'warning', title: 'เชื่อมต่อไม่สำเร็จ', text: 'กรุณาลองเปิดใหม่อีกครั้ง', confirmButtonText: 'ตกลง' });
+        }
+      } finally {
+        hideLoading();
+      }
+    }
+
+    // ---------- Theme ----------
+    function updateThemeIcons(isDark) {
+      moonIcon.classList.toggle('hidden', isDark);
+      sunIcon.classList.toggle('hidden', !isDark);
+      themeText.textContent = isDark ? 'โหมดสว่าง' : 'โหมดมืด';
+    }
+
+    (function initTheme() {
+      const saved = storeGet('theme');
+      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const isDark = saved ? saved === 'dark' : prefersDark;
+      body.classList.toggle('dark', isDark);
+      updateThemeIcons(isDark);
+    })();
+
+    themeToggleBtn.addEventListener('click', () => {
+      const isDark = !body.classList.contains('dark');
+      body.classList.toggle('dark', isDark);
+      storeSet('theme', isDark ? 'dark' : 'light');
+      updateThemeIcons(isDark);
+      hamburgerMenu.classList.remove('active');
+    });
+
+    // ---------- Login ----------
+    loginForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      Swal.fire({ title: 'กำลังโหลด...', text: 'กำลังเข้าสู่ระบบ', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+
+      const username = document.getElementById('username').value.trim();
+      const password = document.getElementById('password').value;
+
+      try {
+        const res = await api('login', {
+          username: username,
+          password: password,
+          deviceId: getDeviceId(),
+          userAgent: (navigator.userAgent || '').slice(0, 200)
+        }, { auth: false });
+        Swal.close();
+        if (res && res.success) {
+          applySession(res.token, res);
+          Swal.fire({ icon: 'success', title: 'ยินดีต้อนรับเข้าสู่ระบบ', showConfirmButton: false, timer: 1500 });
+          enterMainApp();
+        } else if (res && res.locked) {
+          Swal.fire({ icon: 'warning', title: 'ถูกล็อกชั่วคราว', text: res.message, confirmButtonText: 'ตกลง' });
+        } else {
+          Swal.fire({ icon: 'error', title: 'กรอกรหัสไม่ถูกต้อง', text: 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง', confirmButtonText: 'ตกลง' });
+        }
+      } catch (err) {
+        Swal.close();
+        console.error('Login error:', err);
+        Swal.fire({ icon: 'error', title: 'เกิดข้อผิดพลาด', text: 'ไม่สามารถเข้าสู่ระบบได้ กรุณาลองใหม่อีกครั้ง', confirmButtonText: 'ตกลง' });
+      }
+    });
+
+    // ---------- Hamburger / Profile ----------
+    hamburgerBtn.addEventListener('click', () => hamburgerMenu.classList.toggle('active'));
+
+    viewProfileBtn.addEventListener('click', async () => {
+      if (!sessionToken) { Swal.fire('Error', 'ไม่พบข้อมูลผู้ใช้', 'error'); return; }
+      Swal.fire({ title: 'กำลังโหลดข้อมูลโปรไฟล์...', text: 'กรุณารอสักครู่', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+      try {
+        const data = await api('profile');
+        Swal.close();
+        if (data) {
+          document.getElementById('profileId').value = data.id || '';
+          document.getElementById('profileFullName').value = data.fullName || '';
+          document.getElementById('profileIdCard').value = data.idCard || '';
+          profilePicture.src = data.profilePictureUrl || 'https://placehold.co/120x120/cccccc/333333?text=No+Image';
+          loggedInUserPictureId = data.profilePictureId;
+        } else {
+          Swal.fire('Error', 'ไม่พบข้อมูลโปรไฟล์', 'error');
+        }
+        openModal(profileModal);
+      } catch (err) {
+        Swal.close();
+        if (err.code === 'AUTH') return;
+        console.error('Error fetching profile:', err);
+        Swal.fire('Error', 'ไม่สามารถดึงข้อมูลโปรไฟล์ได้', 'error');
+      }
+    });
+
+    // ย่อรูปก่อนอัปโหลด (ไวขึ้น/ประหยัดพื้นที่ Drive) — ถ้าอ่านรูปไม่ได้จะส่งไฟล์เดิม
+    function readFileAsBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve({ base64: String(reader.result).split(',')[1], mimeType: file.type || 'image/jpeg' });
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+    function resizeImage(file, maxSize = 640) {
+      return new Promise((resolve) => {
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => {
+          try {
+            const scale = Math.min(1, maxSize / Math.max(img.width, img.height));
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+            URL.revokeObjectURL(url);
+            resolve({ base64: dataUrl.split(',')[1], mimeType: 'image/jpeg' });
+          } catch (e) { URL.revokeObjectURL(url); resolve(readFileAsBase64(file)); }
+        };
+        img.onerror = () => { URL.revokeObjectURL(url); resolve(readFileAsBase64(file)); };
+        img.src = url;
+      });
+    }
+
+    profilePictureInput.addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      Swal.fire({ title: 'กำลังอัปโหลดรูปภาพ...', text: 'กรุณารอสักครู่', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+      try {
+        const img = await resizeImage(file);
+        const out = await api('uploadPicture', { base64: img.base64, mimeType: img.mimeType });
+        Swal.close();
+        profilePicture.src = out.url;
+        navbarProfilePicture.src = out.url;
+        loggedInUserProfilePictureUrl = out.url;
+        loggedInUserPictureId = out.id;
+        persistSession();
+        Swal.fire('สำเร็จ', 'อัปโหลดรูปภาพโปรไฟล์แล้ว', 'success');
+      } catch (err) {
+        Swal.close();
+        if (err.code === 'AUTH') return;
+        console.error('Error uploading picture:', err);
+        Swal.fire('Error', 'ไม่สามารถอัปโหลดรูปภาพได้', 'error');
+      } finally {
+        profilePictureInput.value = '';
+      }
+    });
+
+    logoutBtn.addEventListener('click', () => {
+      Swal.fire({
+        title: 'ออกจากระบบ?',
+        text: 'คุณต้องการออกจากระบบใช่หรือไม่?',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#3085d6',
+        cancelButtonColor: '#d33',
+        confirmButtonText: 'ใช่, ออกจากระบบ',
+        cancelButtonText: 'ยกเลิก'
+      }).then(async (result) => {
+        if (!result.isConfirmed) return;
+        const tokenToRevoke = sessionToken;
+        clearSession();
+        hamburgerMenu.classList.remove('active');
+        showSection('loginSection');
+        try { await api('logout', {}, { token: tokenToRevoke, silent: true }); } catch (e) { console.warn(e); }
+        Swal.fire('ออกจากระบบแล้ว!', 'คุณได้ออกจากระบบเรียบร้อยแล้ว', 'success');
+      });
+    });
+
+    // ---------- Dynamic Menu ----------
+    async function fetchAndDisplayMenus() {
+      try {
+        const data = await api('menu');
+        dynamicMenuContainer.innerHTML = '';
+        if (data && data.length > 0) {
+          noDynamicMenusMessage.classList.add('hidden');
+          data.forEach(item => {
+            const card = document.createElement('div');
+            card.className = 'p-6 rounded-2xl menu-card transition-transform transform hover:scale-105 cursor-pointer block';
+            card.innerHTML = `
+              <div class="flex flex-col h-full">
+                <div class="text-3xl mb-4 menu-icon"><i class="${escapeHtml(item.iconClass || 'fas fa-ellipsis-h')}"></i></div>
+                <div class="flex-grow">
+                  <span class="text-lg lg:text-xl font-semibold">${escapeHtml(item.title)}</span>
+                  <p class="text-sm opacity-90">${escapeHtml(item.description || 'ตัวอย่างรายละเอียด')}</p>
+                </div>
+              </div>`;
+
+            card.addEventListener('click', () => {
+              if (item.link && item.link.trim() !== '') {
+                window.open(item.link, '_blank');
+              } else if (item.modalLink && item.modalLink.trim() !== '') {
+                let finalLink = item.modalLink;
+                if (item.userIdParam) {
+                  finalLink += (finalLink.indexOf('?') === -1 ? '?' : '&') + 'id=' + encodeURIComponent(loggedInUserId);
+                }
+                openFullMenuModal({ ...item, modalLink: finalLink });
+              } else {
+                Swal.fire({ icon: 'info', title: 'กำลังพัฒนาระบบ', text: 'โปรดกลับมาใหม่ในภายหลัง', confirmButtonText: 'ตกลง' });
+              }
+            });
+
+            dynamicMenuContainer.appendChild(card);
+          });
+        } else {
+          noDynamicMenusMessage.classList.remove('hidden');
+        }
+      } catch (err) {
+        if (err.code === 'AUTH') return;
+        console.error('Error fetching menu items:', err);
+        Swal.fire('Error', 'ไม่สามารถดึงรายการเมนูได้', 'error');
+        noDynamicMenusMessage.classList.remove('hidden');
+      }
+    }
+
+    // ---------- Notifications ----------
+    notificationBtn.addEventListener('click', () => openModal(notificationModal));
+
+    async function fetchAndDisplayNotifications() {
+      try {
+        const data = await api('notifications');
+        renderNotifications(data || []);
+      } catch (err) {
+        console.error('Error fetching notifications:', err);
+      }
+    }
+
+    function renderNotifications(notifications) {
+      notificationList.innerHTML = '';
+      const unread = notifications.filter(n => !n.isRead).length;
+      if (unread > 0) {
+        notificationBadge.textContent = unread;
+        notificationBadge.classList.remove('hidden');
+      } else {
+        notificationBadge.classList.add('hidden');
+      }
+      noNotificationsMessage.classList.toggle('hidden', notifications.length !== 0);
+
+      notifications.forEach(n => {
+        const item = document.createElement('div');
+        item.className = `notification-item ${n.isRead ? '' : 'font-bold bg-yellow-50'}`;
+        item.dataset.id = n.notificationId;
+        item.innerHTML = `
+          <div class="flex items-center flex-grow">
+            <img src="${SCHOOL_LOGO_URL}" alt="School Logo" class="notification-logo">
+            <div>
+              <div class="text-base">${escapeHtml(n.title || 'ไม่มีหัวข้อ')}</div>
+              <div class="text-xs text-gray-500">${escapeHtml(n.timestamp)}</div>
+            </div>
+          </div>
+          <i class="fas fa-chevron-right text-gray-400"></i>`;
+        item.addEventListener('click', async () => {
+          openFullNotificationModal(n);
+          await markNotificationAsRead(n.notificationId);
+        });
+        notificationList.appendChild(item);
+      });
+    }
+
+    async function markNotificationAsRead(notificationId) {
+      try {
+        const result = await api('markRead', { notificationId: notificationId });
+        if (result && result.success) fetchAndDisplayNotifications();
+      } catch (err) {
+        console.error('Error marking notification as read:', err);
+      }
+    }
+
+    function openFullNotificationModal(n) {
+      fullNotificationTitle.textContent = n.title || 'ไม่มีหัวข้อ';
+      fullNotificationBody.innerHTML = n.body || 'ไม่มีรายละเอียด'; // รองรับ HTML (เนื้อหามาจากแอดมินเท่านั้น)
+      if (n.link && String(n.link).trim() !== '') {
+        fullNotificationLink.href = n.link;
+        fullNotificationLink.classList.remove('hidden', 'disabled-link');
+        fullNotificationLink.removeAttribute('onclick');
+      } else {
+        fullNotificationLink.href = '#';
+        fullNotificationLink.classList.add('disabled-link');
+        fullNotificationLink.classList.remove('hidden');
+        fullNotificationLink.setAttribute('onclick', 'return false;');
+      }
+      openModal(fullNotificationModal);
+    }
+
+    function openFullMenuModal(item) {
+      fullMenuModalTitle.textContent = item.title;
+      showModalSpinner();
+      fullMenuIframe.onload = () => hideModalSpinner();
+      fullMenuIframe.src = item.modalLink;
+      openModal(fullMenuModal);
+    }
+
+    // ---------- Banner (Alpine) ----------
+    function bannerApp() {
+      return {
+        banners: [],
+        currentIndex: 0,
+        showModal: false,
+        selectedBanner: null,
+        timer: null,
+        loading: true,
+
+        init() {
+          // รอจนล็อกอินแล้วค่อยดึงแบนเนอร์ (ต้องมี token)
+          const tryLoad = () => {
+            if (!sessionToken) { setTimeout(tryLoad, 400); return; }
+            api('banners', {}, { silent: true })
+              .then(data => {
+                this.banners = data || [];
+                this.loading = false;
+                if (this.banners.length > 0) this.startTimer();
+              })
+              .catch(() => { this.loading = false; });
+          };
+          tryLoad();
+        },
+        startTimer() { this.stopTimer(); this.timer = setInterval(() => this.next(), 3000); },
+        stopTimer() { if (this.timer) clearInterval(this.timer); },
+        next() { if (this.banners.length > 0) this.currentIndex = (this.currentIndex + 1) % this.banners.length; },
+        prev() { if (this.banners.length > 0) this.currentIndex = (this.currentIndex - 1 + this.banners.length) % this.banners.length; },
+        openModal(banner) { this.selectedBanner = banner; this.showModal = true; this.stopTimer(); },
+        closeModal() { this.showModal = false; this.startTimer(); },
+        handleButtonClick(id) { api('clickBanner', { id: id }, { silent: true }).catch(() => {}); this.closeModal(); }
+      };
+    }
+
+    // ---------- Start ----------
+    boot();
+  </script>
 </body>
 </html>
