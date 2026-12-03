@@ -12,7 +12,8 @@
   <meta name="apple-mobile-web-app-title" content="MUTEC KRU">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <link rel="icon" type="image/png" href="https://mutecc.github.io/teacher/favicon.png">
-  <link rel="apple-touch-icon" href="https://mutecc.github.io/teacher/icon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="https://mutecc.github.io/teacher/favicon.png">
+  <meta name="application-name" content="MUTEC KRU">
   <script src="https://cdn.tailwindcss.com"></script>
   <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -769,7 +770,7 @@
       return FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.apiKey.indexOf('YOUR_') !== 0 && VAPID_KEY.indexOf('YOUR_') !== 0;
     }
 
-    const PUSH_ICON = 'https://mutecc.github.io/teacher/icon-192.png';
+    const PUSH_ICON = 'https://mutecc.github.io/teacher/favicon.png';
 
     // แบนเนอร์แจ้งเตือนในหน้า (ไม่ใช้ Swal เพื่อไม่ให้ถูก Swal.close() ของหน้าส่งข้อความปิดทิ้ง)
     function showInAppToast(d) {
@@ -780,8 +781,10 @@
         el.style.cssText = 'position:fixed;top:calc(env(safe-area-inset-top,0px) + 4.5rem);left:50%;transform:translateX(-50%);width:calc(100% - 2rem);max-width:420px;z-index:3000;background:#ca8a04;color:#fff;border-radius:12px;padding:12px 16px;box-shadow:0 8px 24px rgba(0,0,0,.3);cursor:pointer;display:none;';
         document.body.appendChild(el);
       }
-      el.innerHTML = '<div style="font-weight:700">🔔 ' + escapeHtml(d.title || 'แจ้งเตือนใหม่') + '</div>' +
-        '<div style="font-size:.85rem;white-space:pre-wrap;word-break:break-word">' + escapeHtml(toPlain(d.body || '').slice(0, 120)) + '</div>';
+      el.innerHTML = '<div style="display:flex;gap:10px;align-items:flex-start">' +
+        '<img src="' + PUSH_ICON + '" alt="MUTEC KRU" style="width:36px;height:36px;border-radius:8px;background:#fff;object-fit:cover;flex:none">' +
+        '<div style="min-width:0"><div style="font-weight:700">' + escapeHtml(d.title || 'แจ้งเตือนใหม่') + '</div>' +
+        '<div style="font-size:.85rem;white-space:pre-wrap;word-break:break-word">' + escapeHtml(toPlain(d.body || '').slice(0, 120)) + '</div></div></div>';
       el.style.display = 'block';
       el.onclick = () => { el.style.display = 'none'; if (d.notificationId) openNotificationById(d.notificationId); };
       clearTimeout(el._t);
@@ -1105,11 +1108,6 @@
 
     function renderMenus(data) {
       dynamicMenuContainer.innerHTML = '';
-      // เมนูในตัว: ส่งแจ้งเตือน
-      dynamicMenuContainer.appendChild(makeMenuCard(
-        { title: 'ส่งแจ้งเตือน', description: 'ส่งถึงทุกคน/เลือกผู้รับ/ตั้งเวลา', iconClass: 'fas fa-paper-plane' },
-        openComposeModal
-      ));
       data.forEach(item => {
         dynamicMenuContainer.appendChild(makeMenuCard(item, () => {
           if (item.link && item.link.trim() !== '') {
