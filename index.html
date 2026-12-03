@@ -451,6 +451,12 @@
         </button>
         <div id="notificationList"></div>
         <p id="noNotificationsMessage" class="text-center text-gray-500 mt-4 hidden">ไม่มีข้อความแจ้งเตือนใหม่</p>
+        <div id="notificationError" class="hidden text-center mt-4">
+          <p id="notificationErrorText" class="text-red-600 text-sm mb-3"></p>
+          <button type="button" id="notificationRetryBtn" class="px-4 py-2 rounded-lg bg-yellow-600 hover:bg-yellow-700 text-white text-sm font-semibold">
+            <i class="fas fa-rotate-right mr-1"></i> ลองใหม่
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -619,7 +625,13 @@
           redirect: 'follow',
           signal: ctrl.signal
         });
-        const out = await res.json();
+        let out;
+        try {
+          out = await res.json();
+        } catch (parseErr) {
+          // Apps Script ตอบเป็นหน้า HTML (เช่นเมื่อสคริปต์ error / ยังไม่ได้ Deploy เวอร์ชันใหม่)
+          throw new Error('เซิร์ฟเวอร์ตอบกลับผิดรูปแบบ (ตรวจว่า Deploy เวอร์ชันใหม่ของ Code.gs แล้ว)');
+        }
         if (!out.ok) {
           const err = new Error(out.error || 'Request failed');
           err.code = out.code;
@@ -664,6 +676,8 @@
     const notificationModal = document.getElementById('notificationModal');
     const notificationList = document.getElementById('notificationList');
     const noNotificationsMessage = document.getElementById('noNotificationsMessage');
+    const notificationError = document.getElementById('notificationError');
+    const notificationErrorText = document.getElementById('notificationErrorText');
     const fullNotificationModal = document.getElementById('fullNotificationModal');
     const fullNotificationTitle = document.getElementById('fullNotificationTitle');
     const fullNotificationMeta = document.getElementById('fullNotificationMeta');
@@ -727,6 +741,7 @@
       loggedInUserProfilePictureUrl = null;
       allUsers = null;
       pickedIds.clear();
+      notificationsCache = [];
     }
 
     function applySession(token, info) {
@@ -797,7 +812,6 @@
       await navigator.serviceWorker.register('firebase-messaging-sw.js');
       swReg = await navigator.serviceWorker.ready;
       messaging = firebase.messaging();
-      // แอพเปิดอยู่ (foreground): แสดงแจ้งเตือนในหน้า
       // แอพเปิดอยู่ (foreground) service worker จะไม่แสดงแจ้งเตือนให้เอง จึงแสดงที่นี่ทั้งแบบแจ้งเตือนของเครื่องและแบนเนอร์ในหน้า
       messaging.onMessage((payload) => {
         const d = payload.data || {};
@@ -1139,12 +1153,33 @@
 
     // ---------- Notifications ----------
     let notificationsCache = [];
-    notificationBtn.addEventListener('click', () => openModal(notificationModal));
+    let notifFetching = false;
+
+    // เปิดหน้าแจ้งเตือนทุกครั้ง → แสดงข้อมูลเดิมก่อน แล้วดึงข้อมูลล่าสุดมาทับ
+    notificationBtn.addEventListener('click', () => {
+      openModal(notificationModal);
+      fetchAndDisplayNotifications();
+    });
+    document.getElementById('notificationRetryBtn').addEventListener('click', () => fetchAndDisplayNotifications());
+
+    // กลับมาเปิดแอพ/แท็บอีกครั้ง → รีเฟรชแจ้งเตือน
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && sessionToken) fetchAndDisplayNotifications();
+    });
+
+    function showNotificationError(msg) {
+      notificationErrorText.textContent = msg;
+      notificationError.classList.remove('hidden');
+      noNotificationsMessage.classList.add('hidden');
+    }
 
     async function fetchAndDisplayNotifications() {
+      if (!sessionToken || notifFetching) return;
+      notifFetching = true;
       try {
         const data = await api('notifications');
-        notificationsCache = data || [];
+        notificationsCache = Array.isArray(data) ? data : [];
+        notificationError.classList.add('hidden');
         renderNotifications(notificationsCache);
         if (pendingOpenId) {
           const id = pendingOpenId;
@@ -1153,7 +1188,11 @@
           openNotificationById(id);
         }
       } catch (err) {
+        if (err.code === 'AUTH') return;
         console.error('Error fetching notifications:', err);
+        showNotificationError('โหลดข้อความแจ้งเตือนไม่สำเร็จ: ' + (err.message || 'เกิดข้อผิดพลาด'));
+      } finally {
+        notifFetching = false;
       }
     }
 
