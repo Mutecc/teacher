@@ -2,7 +2,6 @@
 importScripts('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js');
 importScripts('https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js');
 
-// ⚠️ ใส่ค่าเดียวกับ FIREBASE_CONFIG ใน index.html
 firebase.initializeApp({
   apiKey: 'AIzaSyDsemAITuii5C5kRSrCzHB56dL07qA_QaA',
   authDomain: 'mutec-53c3f.firebaseapp.com',
@@ -13,7 +12,7 @@ firebase.initializeApp({
 });
 
 const APP_URL = 'https://mutecc.github.io/teacher/';
-const ICON = APP_URL + 'icon-192.png';
+const ICON = APP_URL + 'favicon.png';
 
 const messaging = firebase.messaging();
 
